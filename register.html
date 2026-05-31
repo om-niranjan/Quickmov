@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>QuickMov - Register</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: url('images/loginposter.jpg') center/cover no-repeat fixed;
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    .register-box {
+      width: 430px;
+      border-radius: 20px;
+      padding: 35px;
+      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .register-box h2 {
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      height: 48px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      padding-left: 20px;
+      color: #fff;
+    }
+
+    .form-control::placeholder {
+      color: #ccc;
+    }
+
+    .btn-register {
+      width: 100%;
+      height: 48px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #5ab3ff, #7f6cff);
+      font-weight: 600;
+      border: none;
+      color: white;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 15px;
+    }
+
+    .login-link a {
+      color: #5ab3ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="register-box">
+    <h2>Create Account</h2>
+
+    <form id="registerForm">
+      <div class="mb-3">
+        <label>Full Name</label>
+        <input type="text" class="form-control" name="name" placeholder="Enter your name" required>
+      </div>
+
+      <div class="mb-3">
+        <label>Email</label>
+        <input type="email" class="form-control" name="email" placeholder="Enter your email" required>
+      </div>
+
+      <div class="mb-3">
+        <label>Password</label>
+        <input type="password" class="form-control" name="password" placeholder="Create password" required>
+      </div>
+
+      <button class="btn-register mt-2">Register</button>
+
+      <div class="login-link">
+        Already have an account? <a href="login.html">Sign In</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      let formData = new FormData(this);
+
+      let res = await fetch("/quickmov/backend/api/auth/auth.php?action=register", {
+        method: "POST",
+        body: formData
+      });
+
+      let data = await res.json();
+
+      if (data.status === "success") {
+        localStorage.setItem("user", JSON.stringify(data.user));
+        alert("Registration Successful!");
+        window.location.href = "index.html";
+      } else {
+        alert(data.message || "Registration failed");
+      }
+    });
+  </script>
+
+</body>
+
+</html>

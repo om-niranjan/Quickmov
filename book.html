@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Book Tickets | QuickMov</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .screen-bar {
+      background: #333;
+      color: #ccc;
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .seat {
+      width: 42px;
+      height: 42px;
+      margin: 6px;
+      border-radius: 6px;
+      background: #1b1b1b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #555;
+      transition: 0.25s;
+      font-size: 14px;
+    }
+
+    .seat.selected {
+      background: #4da3ff;
+      border-color: #4da3ff;
+      color: #000;
+      font-weight: 600;
+    }
+
+    .seat.booked {
+      background: #444;
+      cursor: not-allowed;
+      border-color: #333;
+      color: #777;
+    }
+
+    .seat:hover:not(.booked):not(.selected) {
+      background: #2a2a2a;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark bg-black py-3">
+  <div class="container d-flex justify-content-between">
+    <a class="navbar-brand text-primary fw-bold" href="index.html">QuickMov</a>
+    <a class="btn btn-outline-light btn-sm" href="movie.html">Back</a>
+  </div>
+</nav>
+
+<div class="container py-5">
+
+  <h2 class="fw-bold mb-3">Book Tickets</h2>
+  <p id="showInfo"></p>
+
+  <div class="screen-bar">SCREEN THIS WAY</div>
+
+  <div id="seatGrid" class="d-flex flex-wrap justify-content-center"></div>
+
+  <hr class="my-4">
+
+  <h5 class="fw-bold">Selected Seats:</h5>
+  <p id="selectedSeats"></p>
+
+  <button id="confirmBtn" class="btn btn-primary mt-2 px-4">Confirm Booking</button>
+</div>
+
+<script>
+  const showId = new URLSearchParams(window.location.search).get("show");
+  const user = JSON.parse(localStorage.getItem("user"));
+  let selectedSeats = [];
+
+  // Load seats + show info
+  fetch(`/quickmov/backend/api/bookings/getShow.php?show=${showId}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("showInfo").innerText =
+        `${data.movie} • ${data.screen} • ${data.time} • ₹${data.price}`;
+
+      const seatGrid = document.getElementById("seatGrid");
+
+      data.seats.forEach(seat => {
+        let div = document.createElement("div");
+        div.classList.add("seat");
+        div.innerText = seat.number;
+
+        if (seat.booked == 1) div.classList.add("booked");
+
+        div.addEventListener("click", () => {
+          if (div.classList.contains("booked")) return;
+
+          div.classList.toggle("selected");
+
+          if (selectedSeats.includes(seat.number)) {
+            selectedSeats = selectedSeats.filter(s => s !== seat.number);
+          } else {
+            selectedSeats.push(seat.number);
+          }
+          document.getElementById("selectedSeats").innerText = selectedSeats.join(", ");
+        });
+
+        seatGrid.appendChild(div);
+      });
+    });
+
+  // Confirm booking
+  document.getElementById("confirmBtn").addEventListener("click", () => {
+    if (!user) {
+      alert("Please login to book.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    if (selectedSeats.length === 0) {
+      alert("Please select at least one seat.");
+      return;
+    }
+
+    fetch(`/quickmov/backend/api/bookings/create.php`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        user_id: user.id,
+        show_id: showId,
+        seats: selectedSeats
+      })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          alert("Booking Confirmed!");
+          window.location.href = `ticket.html?booking=${data.booking_id}`;
+        } else {
+          alert(data.message || "Booking failed.");
+        }
+      });
+  });
+</script>
+
+</body>
+</html>
